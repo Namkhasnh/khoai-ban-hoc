@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Đồng hồ Khoai</title>
-<meta name="claude:search" content="Đồng hồ để bàn tối màu có linh vật củ khoai, dùng để tính giờ làm việc. Người dùng chọn hoặc tự thêm tên phiên, bấm Bắt đầu thì màn hình chỉ còn đồng hồ chạy và nút Dừng, thời gian phiên là lúc dừng trừ lúc bắt đầu. Bố cục dành cho điện thoại xoay ngang. Trang hiện danh sách phiên hôm nay và tổng giờ theo ngày, tuần và theo từng tên. Giống một đồng hồ bấm giờ học tập kiểu Pomodoro nhưng không đếm ngược.">
+<meta name="claude:search" content="Đồng hồ để bàn tối màu có linh vật củ khoai, dùng để tính giờ làm việc. Người dùng chọn hoặc tự thêm tên phiên, bấm Bắt đầu thì màn hình chỉ còn giờ hiện tại, thời gian đã làm và nút Dừng, thời gian phiên là lúc dừng trừ lúc bắt đầu. Bố cục dành cho điện thoại xoay ngang. Trang hiện danh sách phiên hôm nay và tổng giờ theo ngày, tuần và theo từng tên. Giống một đồng hồ bấm giờ học tập kiểu Pomodoro nhưng không đếm ngược.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -65,7 +65,7 @@ li em{font-style:normal;color:var(--mute)}
 @media (orientation:portrait){#rot{display:block}}
 
 /* Đang chạy: chỉ còn đồng hồ và nút Dừng */
-body.focus #date,body.focus #khoai,body.focus #status,body.focus #chips,body.focus #addf,body.focus #warn,body.focus #startb,body.focus #stats{display:none}
+body.focus #date,body.focus #khoai,body.focus #chips,body.focus #addf,body.focus #warn,body.focus #startb,body.focus #stats{display:none}
 body.focus #btns{justify-content:center}
 body.focus #endb{flex:0 1 280px}
 body.focus #clock{font-size:17vw}
@@ -221,15 +221,10 @@ function renderButtons() {
 }
 function tick() {
   const now = Date.now(), d = new Date(now);
-  if (st.running) {
-    const t = hms(now - st.running.start);
-    $('clock').innerHTML = t.slice(0, -3) + '<small>' + t.slice(-2) + '</small>';
-  } else {
-    $('clock').innerHTML = p2(d.getHours()) + ':' + p2(d.getMinutes()) + '<small>' + p2(d.getSeconds()) + '</small>';
-  }
+  $('clock').innerHTML = p2(d.getHours()) + ':' + p2(d.getMinutes()) + '<small>' + p2(d.getSeconds()) + '</small>';
   $('date').textContent = DAYS[d.getDay()] + ', ' + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
   if (st.running) {
-    $('status').innerHTML = 'Đang làm: ' + esc(st.running.name) + ' · <b class="num">' + hms(now - st.running.start) + '</b>';
+    $('status').innerHTML = 'Đã làm <b class="num">' + hms(now - st.running.start) + '</b>';
   } else {
     $('status').textContent = st.sel ? 'Sẵn sàng: ' + st.sel : 'Thêm một tên phiên để bắt đầu';
   }

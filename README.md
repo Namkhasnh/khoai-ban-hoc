@@ -2,7 +2,7 @@
 
 Web app đồng hồ để bàn có linh vật Khoai, dành cho iPhone 7 Plus (Safari iOS 15).
 
-- Chọn hoặc tự thêm tên phiên, bấm **Bắt đầu**: màn hình chỉ còn đồng hồ chạy và nút **Dừng**. Bấm Dừng để quay lại xem thống kê. Nên để điện thoại xoay ngang.
+- Chọn hoặc tự thêm tên phiên, bấm **Bắt đầu**: màn hình chỉ còn giờ hiện tại thật to, thời gian đã làm nhỏ bên dưới và nút **Dừng**. Bấm Dừng để quay lại xem thống kê. Nên để điện thoại xoay ngang.
 - Thời gian phiên = lúc bấm Dừng trừ lúc bấm Bắt đầu.
 - Lưu trên máy (localStorage, khóa `khoai-ban-hoc-v1`): phiên hôm nay, tổng giờ ngày, tuần (từ thứ Hai) và theo từng tên.
 
