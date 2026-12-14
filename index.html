@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Đồng hồ Khoai</title>
-<meta name="claude:search" content="Đồng hồ để bàn tối màu có linh vật củ khoai, dùng để tính giờ làm việc. Người dùng chọn hoặc tự thêm tên phiên, bấm Bắt đầu và Kết thúc, thời gian phiên là lúc kết thúc trừ lúc bắt đầu. Trang hiện danh sách phiên hôm nay và tổng giờ theo ngày, tuần và theo từng tên. Giống một đồng hồ bấm giờ học tập kiểu Pomodoro nhưng không đếm ngược.">
+<meta name="claude:search" content="Đồng hồ để bàn tối màu có linh vật củ khoai, dùng để tính giờ làm việc. Người dùng chọn hoặc tự thêm tên phiên, bấm Bắt đầu thì màn hình chỉ còn đồng hồ chạy và nút Dừng, thời gian phiên là lúc dừng trừ lúc bắt đầu. Bố cục dành cho điện thoại xoay ngang. Trang hiện danh sách phiên hôm nay và tổng giờ theo ngày, tuần và theo từng tên. Giống một đồng hồ bấm giờ học tập kiểu Pomodoro nhưng không đếm ngược.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -61,6 +61,15 @@ li em{font-style:normal;color:var(--mute)}
 .empty{color:var(--mute);font-size:15px}
 #tip{color:var(--mute);font-size:13px;margin-top:24px}
 #warn{color:var(--red);font-size:14px}
+#rot{display:none;text-align:center;color:var(--mute);font-size:14px;margin-top:8px}
+@media (orientation:portrait){#rot{display:block}}
+
+/* Đang chạy: chỉ còn đồng hồ và nút Dừng */
+body.focus #date,body.focus #khoai,body.focus #status,body.focus #chips,body.focus #addf,body.focus #warn,body.focus #startb,body.focus #stats{display:none}
+body.focus #btns{justify-content:center}
+body.focus #endb{flex:0 1 280px}
+body.focus #clock{font-size:17vw}
+@media (orientation:landscape){body.focus #clock{font-size:min(20vw,62vh)}}
 
 /* Khoai */
 #khoai .awake,#khoai .spark{display:none}
@@ -124,10 +133,11 @@ li em{font-style:normal;color:var(--mute)}
     </form>
     <div id="btns">
       <button id="startb" type="button">Bắt đầu</button>
-      <button id="endb" type="button">Kết thúc</button>
+      <button id="endb" type="button">Dừng</button>
     </div>
     <div id="warn"></div>
   </div>
+  <div id="rot">Xoay ngang điện thoại để đồng hồ to hơn</div>
 </section>
 
 <section id="stats">
@@ -207,10 +217,16 @@ function renderButtons() {
   $('startb').disabled = !!st.running || !st.sel;
   $('endb').disabled = !st.running;
   $('khoai').setAttribute('class', st.running ? 'run' : '');
+  document.body.classList.toggle('focus', !!st.running);
 }
 function tick() {
   const now = Date.now(), d = new Date(now);
-  $('clock').innerHTML = p2(d.getHours()) + ':' + p2(d.getMinutes()) + '<small>' + p2(d.getSeconds()) + '</small>';
+  if (st.running) {
+    const t = hms(now - st.running.start);
+    $('clock').innerHTML = t.slice(0, -3) + '<small>' + t.slice(-2) + '</small>';
+  } else {
+    $('clock').innerHTML = p2(d.getHours()) + ':' + p2(d.getMinutes()) + '<small>' + p2(d.getSeconds()) + '</small>';
+  }
   $('date').textContent = DAYS[d.getDay()] + ', ' + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
   if (st.running) {
     $('status').innerHTML = 'Đang làm: ' + esc(st.running.name) + ' · <b class="num">' + hms(now - st.running.start) + '</b>';
@@ -286,6 +302,7 @@ $('endb').addEventListener('click', () => {
   st.sessions.push({name: st.running.name, start: st.running.start, end: end});
   st.running = null;
   save(); renderAll();
+  try { $('stats').scrollIntoView(); } catch (e) {}
 });
 window.addEventListener('storage', e => { if (e.key === KEY) { load(); renderAll(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
