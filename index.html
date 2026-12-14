@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Đồng hồ Khoai</title>
-<meta name="claude:search" content="Đồng hồ để bàn tối màu có linh vật củ khoai, dùng để tính giờ làm việc. Người dùng chọn hoặc tự thêm tên phiên, bấm Bắt đầu thì màn hình chỉ còn giờ hiện tại và nút Dừng, thời gian phiên là lúc dừng trừ lúc bắt đầu. Bố cục dành cho điện thoại xoay ngang. Có thêm hẹn giờ đếm ngược và bấm giờ có vòng. Trang hiện danh sách phiên hôm nay và tổng giờ theo ngày, tuần và theo từng tên. Giống một đồng hồ bấm giờ học tập kiểu Pomodoro nhưng không đếm ngược.">
+<meta name="claude:search" content="Đồng hồ để bàn tối màu có linh vật củ khoai, dùng để tính giờ làm việc. Người dùng chọn hoặc tự thêm tên phiên, bấm Bắt đầu thì màn hình chỉ còn giờ hiện tại và nút Dừng, thời gian phiên là lúc dừng trừ lúc bắt đầu. Bố cục dành cho điện thoại xoay ngang. Có thêm hẹn giờ đếm ngược và bấm giờ có vòng. Có mục tiêu giờ học mỗi ngày theo từng tên phiên với phần trăm hoàn thành. Các mục Đồng hồ, Hôm nay, Tổng giờ, Mục tiêu, Hẹn giờ, Bấm giờ chuyển bằng nút, mỗi mục vừa một màn hình. Giống một đồng hồ bấm giờ học tập kiểu Pomodoro nhưng không đếm ngược.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -22,14 +22,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-
 button:disabled{opacity:.35;cursor:default}
 .num{font-variant-numeric:tabular-nums}
 
-#top{position:relative;min-height:100vh;min-height:-webkit-fill-available;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
-#date{color:var(--mute);font-size:15px;padding-right:110px}
+html,body{height:100%;overflow:hidden}
+#top{position:relative;height:100vh;height:var(--h,100vh);overflow:hidden;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
+#date{color:var(--mute);font-size:15px}
 #clockbox{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6px 0}
 #clock{font-weight:200;line-height:1;letter-spacing:-.02em;font-size:24vw}
 #clock small{font-size:.32em;color:var(--mute);margin-left:.12em;font-weight:300}
 #status{margin-top:8px;font-size:18px;color:var(--mute)}
 #status b{color:var(--amber);font-weight:600;font-size:22px}
-#khoai{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:96px;height:112px}
+#khoai{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 72px);right:max(10px,env(safe-area-inset-right));width:96px;height:112px}
 
 #ctrl{display:flex;flex-direction:column;gap:10px}
 #chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
@@ -45,8 +46,14 @@ button:disabled{opacity:.35;cursor:default}
 #startb{background:var(--amber);color:#2a1606}
 #endb{background:var(--red);color:#fff}
 
-#stats{padding:20px max(16px,env(safe-area-inset-right)) calc(30px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:900px;margin:0 auto}
-h2{font-size:20px;margin:22px 0 10px}
+.phead{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 4px;color:var(--mute)}
+.phead b{color:var(--ink);font-size:24px}
+.fill{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#byname{margin-top:10px}
+.grow{display:grid;grid-template-columns:minmax(0,7em) 76px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.grow input{width:76px;font-size:16px;min-height:40px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.grow .num{text-align:right;color:var(--mute)}
+.grow .ok{color:var(--amber)}
 #tot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .box{background:var(--panel);border-radius:14px;padding:12px 14px}
 .box span{color:var(--mute);font-size:14px}
@@ -59,13 +66,15 @@ ul{list-style:none;margin:0;padding:0}
 li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 li em{font-style:normal;color:var(--mute)}
 .empty{color:var(--mute);font-size:15px}
-#tip{color:var(--mute);font-size:13px;margin-top:24px}
+#tip{color:var(--mute);font-size:13px;margin:6px 0 0}
 #warn{color:var(--red);font-size:14px}
-#tabs{display:flex;gap:6px;margin-top:8px;padding-right:110px}
-#tabs button{background:var(--panel);border:1px solid var(--line);min-height:40px;padding:0 14px;font-size:15px}
+#tabs{display:flex;gap:6px;margin-top:6px;overflow-x:auto;flex:none}
+#tabs button{flex:none;background:var(--panel);border:1px solid var(--line);min-height:40px;padding:0 12px;font-size:15px}
 #tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 .pane{flex:1;display:flex;flex-direction:column}
-.pane[hidden],#stats[hidden]{display:none}
+.pane[hidden]{display:none}
+.pane{min-height:0;overflow:hidden}
+#khoai[hidden]{display:none}
 .big{font-weight:200;line-height:1;letter-spacing:-.02em;font-size:22vw}
 .sub{color:var(--mute);font-size:17px;margin-top:8px;min-height:1.5em}
 .prow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
@@ -84,11 +93,11 @@ body.focus #tabs{display:none}
 @media (orientation:portrait){#rot{display:block}}
 
 /* Đang chạy: chỉ còn đồng hồ và nút Dừng */
-body.focus #date,body.focus #khoai,body.focus #status,body.focus #chips,body.focus #addf,body.focus #warn,body.focus #startb,body.focus #stats{display:none}
+body.focus #date,body.focus #khoai,body.focus #status,body.focus #chips,body.focus #addf,body.focus #warn,body.focus #startb{display:none}
 body.focus #btns{justify-content:center}
 body.focus #endb{flex:0 1 280px}
 body.focus #clock{font-size:17vw}
-@media (orientation:landscape){body.focus #clock{font-size:min(20vw,62vh)}}
+@media (orientation:landscape){body.focus #clock{font-size:min(20vw,calc(var(--h,100vh)*.6))}}
 
 /* Khoai */
 #khoai .awake,#khoai .spark{display:none}
@@ -104,8 +113,8 @@ body.focus #clock{font-size:17vw}
 /* Ngang (landscape) */
 @media (orientation:landscape){
   #top{padding-bottom:10px}
-  #clock{font-size:min(19vw,40vh)}
-  .big{font-size:min(19vw,44vh)}
+  #clock{font-size:min(19vw,calc(var(--h,100vh)*.34))}
+  .big{font-size:min(19vw,calc(var(--h,100vh)*.38))}
   .pane .pbtn,.pane .prow{flex-wrap:nowrap}
   #ctrl{flex-direction:row;flex-wrap:wrap;align-items:center}
   #chips{flex:1 1 300px}
@@ -114,6 +123,10 @@ body.focus #clock{font-size:17vw}
   #btns button{min-height:50px}
 }
 @media (orientation:landscape) and (max-height:430px){
+  #clock{font-size:min(19vw,calc(var(--h,100vh)*.28))}
+  #btns button{min-height:44px}
+  #top{padding-top:max(8px,env(safe-area-inset-top))}
+  #tabs button{min-height:36px}
   #status{margin-top:2px;font-size:16px}
   #status b{font-size:19px}
   #khoai{width:76px;height:88px}
@@ -142,7 +155,10 @@ body.focus #clock{font-size:17vw}
     <path class="spark" d="M104 46l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM14 40l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#ffb54a"/>
   </svg>
   <nav id="tabs" aria-label="Chế độ">
-    <button type="button" data-t="s">Phiên</button>
+    <button type="button" data-t="s">Đồng hồ</button>
+    <button type="button" data-t="d">Hôm nay</button>
+    <button type="button" data-t="g">Tổng giờ</button>
+    <button type="button" data-t="m">Mục tiêu</button>
     <button type="button" data-t="t">Hẹn giờ</button>
     <button type="button" data-t="w">Bấm giờ</button>
   </nav>
@@ -190,21 +206,27 @@ body.focus #clock{font-size:17vw}
       <button type="button" id="wReset">Đặt lại</button>
     </div>
   </div>
+  <div id="pD" class="pane" hidden>
+    <div class="phead"><span>Phiên hôm nay</span><b id="tday2" class="num">0 phút</b></div>
+    <ul id="list" class="fill"></ul>
+    <p id="tip">Để đồng hồ luôn sáng: Cài đặt, Màn hình &amp; Độ sáng, Tự động khóa, chọn Không bao giờ, và cắm sạc.</p>
+  </div>
+  <div id="pG" class="pane" hidden>
+    <div id="tot">
+      <div class="box"><span>Hôm nay</span><div id="tday" class="num">0 phút</div></div>
+      <div class="box"><span>Tuần này (từ thứ Hai)</span><div id="tweek" class="num">0 phút</div></div>
+    </div>
+    <div id="byname" class="fill"></div>
+  </div>
+  <div id="pM" class="pane" hidden>
+    <div class="phead"><span>Mục tiêu hôm nay (giờ)</span><b id="gAll" class="num">0%</b></div>
+    <div class="bar t" style="height:12px"><i id="gAllBar" style="width:0%"></i></div>
+    <div id="goals" class="fill" style="margin-top:8px"></div>
+  </div>
   <div id="rot">Xoay ngang điện thoại để đồng hồ to hơn</div>
 </section>
 
-<section id="stats">
-  <h2>Tổng giờ</h2>
-  <div id="tot">
-    <div class="box"><span>Hôm nay</span><div id="tday" class="num">0 phút</div></div>
-    <div class="box"><span>Tuần này (từ thứ Hai)</span><div id="tweek" class="num">0 phút</div></div>
-  </div>
-  <h2>Theo tên phiên</h2>
-  <div id="byname"></div>
-  <h2>Phiên hôm nay</h2>
-  <ul id="list"></ul>
-  <p id="tip">Để đồng hồ luôn sáng: vào Cài đặt, Màn hình &amp; Độ sáng, Tự động khóa, chọn Không bao giờ, và cắm sạc cho máy.</p>
-</section>
+
 
 <script>
 {
@@ -212,6 +234,7 @@ const KEY = 'khoai-ban-hoc-v1';
 const $ = id => document.getElementById(id);
 let st = {names: ['Học LLM', 'VSTEP'], sel: 'Học LLM', running: null, sessions: [], tab: 's',
   // Hẹn giờ và bấm giờ: chỉ lưu mốc thời gian, kết quả tính bằng phép trừ
+  goals: {}, // mục tiêu theo ngày: {'2026-12-14': {'Học LLM': 180}} (phút)
   timer: {dur: 300000, remain: 300000, endAt: null, done: false},
   sw: {acc: 0, startAt: null, laps: []}};
 let editing = false, canSave = true;
@@ -283,10 +306,11 @@ function tick() {
   }
   renderStats(now);
   checkTimer(now, false);
+  if (Math.floor(now / 60000) !== lastGoalMin) { lastGoalMin = Math.floor(now / 60000); updateGoals(now); }
   if (!$('pT').hidden) { $('tShow').textContent = mmss(st.timer.done ? 0 : timerLeft(now), true); }
   if (!$('pW').hidden && st.sw.startAt) $('wShow').textContent = mmss(swTime(now));
 }
-let lastStatsKey = '';
+let lastStatsKey = '', lastGoalMin = 0;
 function renderStats(now) {
   const t0 = dayStart(now), t1 = t0 + 864e5, w0 = weekStart(now);
   const ss = allSessions();
@@ -297,7 +321,7 @@ function renderStats(now) {
     day += dd; week += ww;
     if (ww > 0) { per[s.name] = per[s.name] || {d: 0, w: 0}; per[s.name].d += dd; per[s.name].w += ww; }
   });
-  $('tday').textContent = human(day);
+  $('tday').textContent = $('tday2').textContent = human(day);
   $('tweek').textContent = human(week);
   // Danh sách và biểu đồ: chỉ vẽ lại mỗi phút hoặc khi dữ liệu đổi
   const key = st.sessions.length + '|' + (st.running ? st.running.start : '') + '|' + Math.floor(now / 60000);
@@ -323,7 +347,9 @@ function renderTabs() {
   const t = st.running ? 's' : st.tab;
   [].forEach.call(document.querySelectorAll('#tabs button'), b => b.classList.toggle('on', b.dataset.t === t));
   $('pS').hidden = t !== 's'; $('pT').hidden = t !== 't'; $('pW').hidden = t !== 'w';
-  $('stats').hidden = t !== 's';
+  $('pD').hidden = t !== 'd'; $('pG').hidden = t !== 'g'; $('pM').hidden = t !== 'm';
+  if (t === 'm') renderGoals();
+  $('khoai').hidden = t !== 's';
   renderTimer(); renderSW();
 }
 $('tabs').addEventListener('click', e => {
@@ -336,6 +362,48 @@ function mmss(ms, ceil) {
   const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
   return (h ? h + ':' : '') + p2(m) + ':' + p2(s % 60);
 }
+
+// ---- Mục tiêu hôm nay ----
+function dayKey(t) { const d = new Date(t); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+function todayGoals() { const k = dayKey(Date.now()); return st.goals[k] || (st.goals[k] = {}); }
+function todayByName(now) {
+  const t0 = dayStart(now), t1 = t0 + 864e5, out = {};
+  st.sessions.forEach(x => { const v = overlap(x.start, x.end, t0, t1); if (v) out[x.name] = (out[x.name] || 0) + v; });
+  return out;
+}
+function renderGoals() {
+  const g = todayGoals();
+  $('goals').innerHTML = st.names.length ? st.names.map((n, i) =>
+    '<div class="grow"><span>' + esc(n) + '</span><input type="text" inputmode="decimal" maxlength="5" data-gi="' + i + '" value="' +
+    (g[n] ? +(g[n] / 60).toFixed(2) : '') + '" placeholder="0" aria-label="Số giờ cho ' + esc(n) + '">' +
+    '<div class="bar t"><i data-gb="' + i + '" style="width:0%"></i></div><span class="num" data-gt="' + i + '"></span></div>'
+  ).join('') : '<p class="empty">Thêm tên phiên ở mục Đồng hồ trước.</p>';
+  updateGoals(Date.now());
+}
+function updateGoals(now) {
+  if ($('pM').hidden) return;
+  const g = todayGoals(), done = todayByName(now);
+  let tg = 0, td = 0;
+  st.names.forEach((n, i) => {
+    const target = (g[n] || 0) * 60000, d = done[n] || 0;
+    const pct = target ? Math.round(d / target * 100) : 0;
+    if (target) { tg += target; td += Math.min(d, target); }
+    const b = document.querySelector('[data-gb="' + i + '"]'), t = document.querySelector('[data-gt="' + i + '"]');
+    if (b) b.style.width = Math.min(100, pct) + '%';
+    if (t) { t.textContent = target ? human(d) + ' · ' + pct + '%' : human(d); t.className = 'num' + (target && pct >= 100 ? ' ok' : ''); }
+  });
+  const all = tg ? Math.round(td / tg * 100) : 0;
+  $('gAll').textContent = tg ? all + '% của ' + human(tg) : 'Chưa đặt mục tiêu';
+  $('gAllBar').style.width = all + '%';
+}
+$('goals').addEventListener('input', e => {
+  const i = e.target.dataset.gi;
+  if (i === undefined) return;
+  const n = st.names[+i], h = parseFloat(String(e.target.value).replace(',', '.'));
+  const g = todayGoals();
+  if (h > 0) g[n] = Math.round(Math.min(24, h) * 60); else delete g[n];
+  save(); updateGoals(Date.now());
+});
 
 // ---- Hẹn giờ ----
 let actx = null;
@@ -453,11 +521,16 @@ $('endb').addEventListener('click', () => {
   st.sessions.push({name: st.running.name, start: st.running.start, end: end});
   st.running = null;
   save(); renderAll();
-  try { $('stats').scrollIntoView(); } catch (e) {}
+  st.tab = 'd'; save(); renderTabs(); // Dừng xong: mở mục Hôm nay để xem thông số
 });
 window.addEventListener('storage', e => { if (e.key === KEY) { load(); renderAll(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 
+// Chiều cao màn hình thật (Safari có thanh địa chỉ) để mỗi mục vừa một màn hình, không phải kéo
+function fitH() { document.documentElement.style.setProperty('--h', window.innerHeight + 'px'); }
+fitH();
+window.addEventListener('resize', fitH);
+window.addEventListener('orientationchange', () => setTimeout(fitH, 300));
 load();
 if (st.timer.endAt && Date.now() >= st.timer.endAt) checkTimer(Date.now(), true);
 $('tMin').value = Math.floor(st.timer.dur / 60000); $('tSec').value = Math.floor(st.timer.dur / 1000) % 60;
