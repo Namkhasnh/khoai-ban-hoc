@@ -1,58 +1,47 @@
 # Đồng hồ Khoai (khoai-ban-hoc)
 
-Web app đồng hồ để bàn có linh vật **Khoai** (củ khoai lang tím vẽ bằng SVG), làm cho chiếc **iPhone 7 Plus dự phòng** (Safari iOS 15) đặt trên bàn học. App vừa là đồng hồ to, vừa ghi lại các **phiên học/làm việc** do người dùng tự đặt tên, rồi cộng giờ theo ngày, tuần và tổng từ 14/12/2026, kèm **mục tiêu trong ngày** theo từng tên phiên.
+Web app đồng hồ để bàn tông **nâu khoai tối**, làm cho chiếc **iPhone 7 Plus dự phòng** (Safari iOS 15) đặt trên bàn học. App vừa là đồng hồ to, vừa ghi lại các **phiên học/làm việc** do người dùng tự đặt tên, cộng giờ theo ngày, tuần và tổng từ 14/12/2026, kèm **mục tiêu mỗi ngày** theo từng tên phiên với **tiến độ tuần có bù giờ**.
 
-Tài liệu này mô tả đầy đủ app hiện tại để có thể làm tiếp bằng Claude Code. Giao diện hiện là bản đơn giản, chủ ý để chỉnh lại sau.
+Giao diện theo thiết kế trên Figma Make ("Thiết kế trang Đồng hồ"), chỉ dùng màu tối, không có linh vật.
 
 ---
 
 ## 1. Nguyên tắc cốt lõi (không được phá)
 
-1. **Không đếm ngầm.** App không có bộ đếm thời gian chạy nền nào. Lúc bấm **Bắt đầu** chỉ lưu mốc `start = Date.now()`. Lúc bấm **Dừng** lưu `end = Date.now()`. Thời lượng phiên = `end - start`, tính bằng phép trừ. Mục đích là đỡ tốn pin và không sai khi Safari bị treo nền hay máy khoá màn hình.
-2. **Không hiện đồng hồ đếm giờ (elapsed) khi đang làm.** Màn hình tập trung chỉ hiện **giờ hiện tại** trong ngày. Khánh không muốn thấy số phút đang chạy.
-3. **Phiên đang chạy không được cộng vào tổng.** Mọi con số tổng chỉ tính các phiên đã bấm Dừng.
-4. **Hẹn giờ gắn với phiên**, không phải tính năng riêng. Có thể hẹn trước thời lượng (ví dụ 2 giờ học LLM). Đến mốc `start + plan` thì kêu và nháy màn hình, nhưng phiên vẫn chạy tới khi bấm Dừng mới lưu. Việc "đến giờ chưa" cũng chỉ là so mốc thời gian, không đếm.
-5. **Không cuộn dọc cả trang.** Mỗi mục vừa đúng một màn hình. Chỉ có vùng danh sách bên trong mục được cuộn.
-6. **Ưu tiên màn hình xoay ngang.**
-7. Giao diện tiếng Việt.
+1. **Không đếm ngầm.** Bấm **Bắt đầu** chỉ lưu `start = Date.now()`, bấm **Dừng** lưu `end = Date.now()`. Thời lượng = `end - start`. Đỡ tốn pin, không sai khi Safari bị treo nền hay khoá màn hình.
+2. **Không hiện thời gian đang chạy (elapsed).** Màn tập trung chỉ hiện **giờ hiện tại**.
+3. **Phiên đang chạy không được cộng vào tổng.** Mọi con số chỉ tính phiên đã Dừng.
+4. **Hẹn giờ gắn với phiên.** Đến mốc `start + plan` thì kêu và nháy, phiên vẫn chạy tới khi bấm Dừng. Chỉ so mốc thời gian.
+5. **Không cuộn dọc cả trang.** Mỗi mục vừa một màn hình, chỉ danh sách bên trong được cuộn.
+6. **Ưu tiên màn ngang.** Có nút **Xoay ngang** khi máy đang dọc.
+7. Giao diện tiếng Việt, chỉ một tông màu tối.
 
-`setInterval(tick, 500)` trong code chỉ để **vẽ lại** giờ hiện tại trên màn hình và kiểm tra mốc hẹn giờ. Nó không cộng dồn thời gian.
+`setInterval(tick, 500)` chỉ để **vẽ lại** giờ và kiểm tra mốc hẹn giờ, không cộng dồn thời gian.
 
 ---
 
 ## 2. Cấu trúc file
 
 ```
-index.html   # toàn bộ app: HTML + CSS + JS + biểu tượng PNG nhúng base64, một file tự chứa
+index.html   # toàn bộ app: HTML + CSS + JS + icon PNG nhúng base64, tự chứa
 README.md    # tài liệu này
+icon.png     # icon 180×180 (đã nhúng sẵn trong index.html)
 ```
 
-- Không có build, không có thư viện ngoài, không có server. Mở trực tiếp `index.html` là chạy.
-- Có một bản giống hệt đang chạy dưới dạng **artifact trên claude.ai** (link riêng của Khánh). Bản artifact và bản tự host từ file này là **hai nơi khác nhau, lịch sử phiên không dùng chung** (localStorage theo từng origin).
-- Repo này để **riêng tư**. Chưa bật GitHub Pages.
+- Không build, không thư viện ngoài, không server. Mở `index.html` là chạy.
+- Có bản giống hệt là **artifact trên claude.ai** để thử giao diện trước. Artifact và bản tự host **không dùng chung lịch sử phiên** (localStorage theo từng origin).
+- Repo **riêng tư**.
 
-### Chạy và cài lên iPhone
+### Cài lên iPhone
 
-- Mở `index.html` qua một địa chỉ web (tự host, ví dụ GitHub Pages hay máy chủ riêng, tuỳ Khánh chọn), rồi trên Safari chọn **Chia sẻ > Thêm vào MH chính**. App mở toàn màn hình nhờ các thẻ `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style=black-translucent`, `apple-mobile-web-app-title=Khoai`, và icon `apple-touch-icon` (PNG 180×180 nhúng sẵn).
-- Để màn hình luôn sáng: Cài đặt > Màn hình & Độ sáng > Tự động khóa > Không bao giờ, và cắm sạc. App không tự giữ sáng màn hình (iOS 15 không có Wake Lock API).
+- Mở `index.html` qua một địa chỉ web (GitHub Pages hoặc host khác), trên Safari chọn **Chia sẻ > Thêm vào MH chính**. App mở toàn màn hình nhờ `apple-mobile-web-app-capable`, `status-bar-style=black-translucent`, `apple-mobile-web-app-title=Khoai`, `apple-touch-icon`.
+- Màn hình luôn sáng: Cài đặt > Màn hình & Độ sáng > Tự động khóa > Không bao giờ, và cắm sạc (iOS 15 không có Wake Lock API).
 
 ---
 
 ## 3. Giao diện
 
-Toàn bộ nằm trong `<section id="top">`, là một cột flex có chiều cao bằng chiều cao thật của màn hình (`--h`, xem mục 6).
-
-Thứ tự từ trên xuống:
-
-1. `#date`: thứ và ngày, ví dụ `Thứ Hai, 14/12/2026`.
-2. `#khoai`: linh vật SVG ở góc phải trên, chỉ hiện ở mục Đồng hồ.
-3. `#tabs`: hàng nút chọn mục.
-4. Ba "pane" (`.pane`), mỗi lúc chỉ hiện một.
-5. `#rot`: dòng nhắc "Xoay ngang điện thoại để đồng hồ to hơn", chỉ hiện khi máy đang dọc.
-
-### 3.1 Hàng nút mục `#tabs`
-
-Ba nút **chia đều chiều ngang** (`flex:1 1 0`), không bao giờ phải kéo ngang, kể cả màn hình hẹp khoảng 360px:
+`<section id="top">` là cột flex cao bằng màn hình thật (`--h`). Trên cùng là `#head` (ngày + nút `#rotb`), rồi `#tabs`, rồi 3 pane.
 
 | Nút | `data-t` | Pane |
 |---|---|---|
@@ -60,182 +49,108 @@ Ba nút **chia đều chiều ngang** (`flex:1 1 0`), không bao giờ phải k�
 | Hôm nay | `d` | `#pD` |
 | Tổng & mục tiêu | `g` | `#pG` |
 
-- Mục đang chọn lưu vào `st.tab`, nên mở lại app vẫn ở mục cũ.
-- Khi đang có phiên chạy, hàng nút bị ẩn và bấm vào không có tác dụng (luôn ở mục Đồng hồ).
-- Dữ liệu cũ có `tab: 'm'` (mục Mục tiêu trước đây) được tự đổi thành `'g'`. Giá trị lạ khác thì về `'s'`.
+Mục đang mở lưu ở `st.tab`. Khi có phiên chạy, hàng nút mục bị ẩn.
 
-### 3.2 Mục Đồng hồ (`#pS`), lúc chưa chạy
+### 3.1 Nút Xoay ngang (`#rotb`)
 
-- `#clock`: giờ hiện tại `HH:MM` cỡ rất to, số giây nhỏ bên cạnh (`<small>`). Chữ mảnh (font-weight 200), số đều nhau (`tabular-nums`).
-- `#status`: `Sẵn sàng: <tên phiên đang chọn>`, hoặc `Thêm một tên phiên để bắt đầu` khi chưa có tên nào.
-- `#chips`: các **tên phiên** dạng nút bo tròn, cuộn ngang được nếu nhiều. Chip đang chọn tô màu hổ phách. **Chọn tên trước rồi mới bấm Bắt đầu.** Mặc định có sẵn `Học LLM` và `VSTEP`.
-- `#addf`: ô `#newname` (tối đa 30 ký tự) cùng nút **Thêm** để tự thêm tên phiên. Tên trùng không thêm lần hai. Thêm xong thì tên mới được chọn luôn.
-  - Nút **Sửa** (`#editb`): bật chế độ sửa, mỗi chip hiện dấu `×` để xoá tên. Bấm **Xong** để tắt. Xoá tên **không xoá** các phiên đã lưu của tên đó.
-- `#btns`:
-  - `#plan`: **Hẹn** `[giờ]` `[phút]`, hai ô số (`#planH` 0–12, `#planM` 0–59). Để trống là phiên tự do, không hẹn.
-  - `#startb` **Bắt đầu** (màu hổ phách). Bị khoá khi chưa chọn tên.
-- `#warn`: báo đỏ nếu trình duyệt không cho lưu (ví dụ tab riêng tư).
+- Chỉ hiện khi khung nhìn thật đang **dọc** (`html.realport`). Bấm thì `st.rot = true`: `fitH()` đổi chỗ chiều rộng/cao (`--w`, `--h`) và xoay cả `#top` 90° theo chiều kim đồng hồ (`html.rot`). Đặt máy nằm ngang, phím Home bên phải là đúng chiều. Bấm **Về dọc** để tắt.
+- Bố cục ngang/dọc dùng lớp `.land` / `.port` / `.low` (ngang và cao ≤ 430px) do `fitH()` đặt, không dùng media query orientation, để đúng cả khi xoay bằng nút.
+- Hạn chế: thanh trạng thái iOS và bàn phím vẫn theo chiều dọc.
 
-Khi máy dọc, ô Hẹn xuống một dòng riêng phía trên nút. Khi máy ngang, chips và ô thêm tên nằm cùng một hàng, còn nút ở hàng dưới.
+### 3.2 Mục Đồng hồ (`#pS`)
 
-### 3.3 Màn hình tập trung (đang có phiên)
+- `#clock` giờ `HH:MM` rất to, giây nhỏ. `#status`: `Sẵn sàng: <tên>`.
+- `#chips` tên phiên (chọn trước rồi mới Bắt đầu), `#addf` thêm tên (tối đa 30 ký tự), **Sửa** để xoá tên (không xoá phiên đã lưu).
+- `#plan` **Hẹn** giờ/phút (để trống là không hẹn), `#startb` **Bắt đầu**.
+- **Màn tập trung** (`body.focus`): chỉ còn giờ thật to và nút đỏ **Dừng**. Có hẹn thì hiện `<tên> · xong lúc HH:MM`. Hết giờ: `Đã đủ giờ <tên>, bấm Dừng để lưu`, 6 tiếng bíp 880 Hz và nền đỏ cam phập phồng (`body.ring`).
+- Bấm **Dừng**: lưu phiên, tự chuyển sang mục **Hôm nay**.
 
-Bấm Bắt đầu thì `body` nhận class `focus`:
+### 3.3 Mục Hôm nay (`#pD`)
 
-- Ẩn hết: ngày, Khoai, hàng nút mục, chips, ô thêm tên, ô Hẹn, nút Bắt đầu.
-- Chỉ còn **giờ hiện tại thật to** (khi ngang, cỡ chữ `min(20vw, 60% chiều cao)`) và nút đỏ **Dừng** (`#endb`) ở giữa.
-- Dòng trạng thái `#status`:
-  - Phiên **không hẹn**: ẩn hẳn (`body.noplan`), màn hình chỉ có đồng hồ và nút Dừng.
-  - Phiên **có hẹn**, chưa tới giờ: `<tên> · xong lúc HH:MM`.
-  - Đã tới giờ: `Đã đủ giờ <tên>, bấm Dừng để lưu`. Kèm 6 tiếng bíp 880 Hz (WebAudio) và nền nháy đỏ (`body.ring`). Với người bật "giảm chuyển động" thì nền chỉ đỏ, không nháy.
-- Tải lại trang giữa chừng vẫn giữ phiên (lưu trong `st.running`). Nếu lúc mở lại đã quá giờ hẹn thì chỉ đổi chữ trạng thái, không kêu.
+- Ngang: cột trái (60%) là `#lastc` **Phiên vừa xong** to, căn giữa, và `#tsum` tổng hôm nay gọn. Cột phải (40%) là `#tlist` danh sách phiên hôm nay nhỏ gọn như lịch sử. Dọc: xếp chồng.
+- **Phiên vừa xong** = phiên kết thúc muộn nhất, nếu kết thúc hôm nay. Hiện thời lượng, khung giờ, nút tên `▾`: bấm để chọn tên khác (đổi là lưu ngay, báo `Đã đổi sang …`). **Xoá phiên này** có bước xác nhận.
+- `#tsum`: tổng hôm nay, số phiên, phiên dài nhất, thanh màu chia theo tên.
+- Danh sách: mới nhất ở trên. Bấm một dòng mở `#sheet` để đổi tên hoặc xoá phiên đó.
+- Màn trống khi hôm nay chưa có phiên.
 
-Bấm **Dừng**:
-1. Lưu phiên `{name, start, end}` vào `st.sessions`.
-2. Xoá `st.running`, xoá ô Hẹn, tắt nháy.
-3. Tự chuyển sang mục **Hôm nay** để xem ngay thông số.
+### 3.4 Mục Tổng & mục tiêu (`#pG`)
 
-### 3.4 Linh vật Khoai (`#khoai`)
-
-SVG 120×140: củ khoai tím có hai lá xanh.
-- **Chưa chạy**: mắt nhắm, có chữ "z z" nhấp nháy (đang ngủ).
-- **Đang chạy** (class `run`): mắt mở, má hồng, miệng cười, lấp lánh màu hổ phách, thân đổi màu và nhún lên xuống. Nhưng trong màn hình tập trung, Khoai bị ẩn.
-- Tôn trọng `prefers-reduced-motion`.
-
-### 3.5 Mục Hôm nay (`#pD`)
-
-- Tiêu đề `Phiên hôm nay` với tổng hôm nay (`#tday2`).
-- `#list`: các phiên có giao với hôm nay, mới nhất ở trên. Mỗi dòng có tên, giờ `HH:MM – HH:MM`, và thời lượng `H:MM:SS`. Danh sách cuộn bên trong nếu dài.
-- `#tip`: nhắc cách để màn hình luôn sáng.
-- Chỉ hiện phiên **hôm nay**. Hiện chưa có màn xem lại các ngày trước.
-
-### 3.6 Mục Tổng & mục tiêu (`#pG`)
-
-**Phía trên, cố định:**
-- `#tot`: hai ô.
-  - **Hôm nay**: `#tday`, kèm dòng `#gAll`, ví dụ `83% mục tiêu (1 giờ 30 phút)` hoặc `Chưa đặt mục tiêu`.
-  - **Tuần này (từ thứ Hai)**: `#tweek`.
-- Tiêu đề `Theo tên phiên, hôm nay` và nút **Đặt mục tiêu** (`#gEdit`).
-
-**Vùng cuộn được (`.fill`):**
-- `#goals`: mỗi tên phiên một dòng (`.grow`), lưới 3 cột:
-  1. Tên phiên.
-  2. Thanh tiến độ hôm nay so với mục tiêu (màu hổ phách). Khi bấm **Đặt mục tiêu** (class `editg` trên `#pG`), thanh được thay bằng hai ô **giờ** và **phút**, ví dụ 2 giờ 30 phút. Bấm **Xong** để quay về thanh.
-  3. Chữ: `1 giờ 15 phút / 1 giờ 30 phút · 83%`, dòng dưới là `tuần 1 giờ 15 phút`. Đạt từ 100% trở lên thì chữ đổi màu hổ phách. Chưa đặt mục tiêu thì chỉ hiện số giờ hôm nay.
-  - Danh sách tên = `st.names`, cộng thêm tên đã bị xoá nhưng còn phiên trong tuần này hoặc từ 14/12/2026 (biến `gNames`).
-- `#allsec`: kéo xuống **dưới cùng** là phần **Tổng từ 14/12/2026**.
-  - Tổng chung (`#tall`) ở tiêu đề.
-  - `#allnames`: tổng của từng tên phiên, xếp từ nhiều đến ít.
-
-Mục tiêu nhập xong lưu ngay, không cần nút Lưu. Để cả hai ô bằng 0 hoặc trống là bỏ mục tiêu. Tối đa 24 giờ.
+- 4 ô: **Hôm nay** (+ % mục tiêu ngày), **Tuần này** (+ % tuần, trung bình/ngày), **Tuần trước** (+ chênh lệch với tuần này), **Tổng từ 14/12/2026**.
+- Mỗi tên phiên một dòng: thanh **Hôm nay** và **Tuần đến hôm nay**, dòng **Cả tuần**, nhãn trạng thái, thanh 7 ngày T2–CN, và `🔥 N ngày liền` khi đạt mục tiêu từ 2 ngày liền trở lên.
+- **Đặt mục tiêu** mở bảng riêng `#gset`: mỗi tên một dòng `mỗi ngày [giờ] [phút]`, lưu ngay khi nhập, để trống/0 là bỏ.
+- Cuối vùng cuộn: tổng từ 14/12/2026 theo từng tên.
 
 ---
 
 ## 4. Dữ liệu (localStorage)
 
-Một khoá duy nhất: **`khoai-ban-hoc-v1`**, giá trị JSON của biến `st`:
+Một khoá: **`khoai-ban-hoc-v1`**, JSON của `st`:
 
 ```js
 {
-  names: ['Học LLM', 'VSTEP'],      // tên phiên người dùng tự thêm, theo thứ tự hiện
-  sel: 'Học LLM',                   // tên đang chọn
-  running: null | {                 // phiên đang chạy
-    name: 'Học LLM',
-    start: 1797230000000,           // ms, Date.now() lúc bấm Bắt đầu
-    plan: 7200000,                  // ms hẹn trước, 0 = không hẹn
-    alerted: false                  // đã báo hết giờ chưa
-  },
-  sessions: [                       // mọi phiên đã Dừng, không giới hạn, không tự xoá
-    { name: 'Học LLM', start: 1797230000000, end: 1797237200000 }
-  ],
-  tab: 's' | 'd' | 'g',             // mục đang mở
-  goals: {                          // mục tiêu theo ngày (giờ máy), đơn vị PHÚT
-    '2026-12-14': { 'Học LLM': 150, 'VSTEP': 90 }
-  }
+  names: ['Học LLM', 'VSTEP'],
+  sel: 'Học LLM',
+  running: null | { name, start, plan /* ms, 0 = không hẹn */, alerted },
+  sessions: [ { name, start, end } ],   // mọi phiên đã Dừng; start dùng làm id khi sửa/xoá
+  tab: 's' | 'd' | 'g',
+  rot: false,                            // đang bật Xoay ngang
+  dgoals: { 'VSTEP': 120 },              // mục tiêu MỖI NGÀY theo tên, đơn vị phút, tự lặp lại
+  goals: { '2026-12-14': { … } }         // dữ liệu cũ (mục tiêu theo từng ngày), chỉ còn để chuyển đổi
 }
 ```
 
-- Mỗi ngày mới có khoá ngày mới trong `goals`, nên mục tiêu tự về trống mỗi ngày. Mục tiêu ngày cũ vẫn giữ trong dữ liệu.
-- Lúc tải, các khoá cũ `timer` và `sw` (của tab Hẹn giờ/Bấm giờ riêng trước đây, đã bỏ) bị xoá.
-- Nếu `localStorage` lỗi (tab riêng tư, bị chặn) thì `canSave = false` và hiện cảnh báo `#warn`. App vẫn chạy nhưng tải lại trang sẽ mất phiên.
-- Sự kiện `storage` giúp hai tab cùng mở tự đồng bộ.
+- Lần đầu chạy bản mới: nếu chưa có `dgoals`, lấy mục tiêu của ngày gần nhất trong `goals` làm mục tiêu mỗi ngày.
+- Các khoá cũ `timer`, `sw`, `themeOv` bị xoá khi tải.
+- `localStorage` lỗi (tab riêng tư) thì hiện cảnh báo `#warn`.
+- Sự kiện `storage` đồng bộ giữa các tab.
 
 ---
 
 ## 5. Cách tính
 
-Các hàm chính trong `<script>`:
-
 | Hàm | Việc |
 |---|---|
-| `overlap(s, e, a, b)` | Độ dài phần giao của phiên `[s, e)` với khoảng `[a, b)` |
-| `dayStart(t)` | 0 giờ của ngày chứa `t` (giờ máy) |
-| `weekStart(t)` | 0 giờ thứ Hai của tuần chứa `t` |
-| `dayKey(t)` | `'YYYY-MM-DD'` để tra `goals` |
-| `human(ms)` | `0 phút`, `45 giây`, `25 phút`, `2 giờ 05 phút` |
-| `hms(ms)` | `H:MM:SS`, dùng ở danh sách Hôm nay |
-| `hm(t)` | `HH:MM` |
+| `overlap(s, e, a, b)` | Phần giao của phiên `[s, e)` với `[a, b)` |
+| `dayStart`, `weekStart`, `addDays`, `dayKey` | Mốc ngày, thứ Hai, cộng ngày, `'YYYY-MM-DD'` |
+| `human(ms)` / `hms(ms)` / `cmp(ms)` | `2 giờ 05 phút` / `H:MM:SS` / `2g05` |
+| `sumName(n, a, b)` | Tổng thời gian của tên `n` (hoặc tất cả nếu `null`) trong `[a, b)` |
 
-- **Hôm nay** = tổng `overlap(start, end, 0h hôm nay, 0h ngày mai)`. Phiên vắt qua nửa đêm được chia đúng phần cho mỗi ngày.
-- **Tuần này** = tổng `overlap` từ 0h thứ Hai tới 0h ngày mai.
-- **Tổng từ 14/12/2026** = tổng `overlap(start, end, SINCE, Infinity)`, với `SINCE = new Date(2026, 11, 14).getTime()`. Phiên thử trước ngày đó **không tính**. Muốn đổi mốc thì sửa hằng `SINCE`.
-- **% mục tiêu của một tên** = `round(giờ hôm nay / mục tiêu × 100)`, có thể vượt 100%. Thanh tiến độ dừng ở 100%.
-- **% mục tiêu chung** (`#gAll`) = tổng `min(giờ hôm nay, mục tiêu)` của các tên có mục tiêu, chia cho tổng mục tiêu. Làm dư ở tên này không bù cho tên khác.
-- Chỉ tính phiên đã Dừng (`st.sessions`). `st.running` không bao giờ được cộng.
+- Hôm nay, tuần, tổng từ 14/12 đều cộng bằng `overlap`, phiên vắt qua nửa đêm được chia đúng. `SINCE = new Date(2026, 11, 14)`.
+- **Mục tiêu tuần có bù giờ.** Với mục tiêu `g` mỗi ngày, hôm nay là ngày thứ `d` trong tuần (thứ Hai = 0):
+  - Thanh tuần = `đã học trong tuần / (g × (d + 1))`.
+  - **Còn nợ** = `g × d − đã học các ngày trước − max(0, hôm nay − g)`. Nghĩa là chỉ tính đủ đến hết hôm qua, phần học dư hôm nay bù vào nợ cũ. Buổi sáng không bị báo thiếu cả ngày hôm nay.
+  - Nhãn: `Còn nợ … từ hôm trước` (nợ > 30 giây), `Dư …` (dư ≥ 1 phút so với cả hôm nay), `Đủ tiến độ`, hoặc `Hôm nay còn …`.
+  - Ví dụ mục tiêu 2 giờ: thứ Hai 1g48, thứ Ba 2g12 → hết thứ Ba tuần đủ 100%.
+- **Chuỗi ngày** = số ngày liền nhau (tính cả hôm nay nếu đã đạt) có thời gian ≥ mục tiêu.
+- `% mục tiêu ngày` chung = tổng `min(hôm nay, mục tiêu)` / tổng mục tiêu.
 
-### Vòng vẽ lại
-
-- `tick()` chạy mỗi 500 ms: cập nhật giờ, ngày, trạng thái, các con số tổng, và gọi `checkPlan`.
-- Danh sách và mục tiêu chỉ vẽ lại khi dữ liệu đổi hoặc sang phút mới (khoá `lastStatsKey`), để đỡ tốn pin.
-- `visibilitychange`: quay lại tab thì `tick()` ngay.
+`tick()` chạy mỗi 500 ms. Danh sách và mục tiêu chỉ vẽ lại khi dữ liệu đổi hoặc sang phút mới (`lastStatsKey`).
 
 ### Âm thanh hẹn giờ
 
-iOS chỉ cho phát âm thanh sau một lần chạm. Vì vậy `unlockAudio()` được gọi ngay trong lúc bấm Bắt đầu (khi có hẹn) để mở `AudioContext`. `beep()` phát 6 tiếng ngắn. Khi Safari bị đưa xuống nền hoặc máy khoá màn hình thì **không kêu** (không có thông báo đẩy). Lúc mở lại, trạng thái sẽ hiện "Đã đủ giờ".
+iOS chỉ cho phát âm thanh sau một lần chạm, nên `unlockAudio()` chạy ngay lúc bấm Bắt đầu (khi có hẹn). Safari ở nền hoặc máy khoá màn hình thì không kêu.
 
 ---
 
-## 6. Bố cục và màn hình
+## 6. Màu (tông nâu khoai tối)
 
-- `html, body` có `overflow:hidden`. `#top` cao bằng `--h`, được `fitH()` đặt bằng `window.innerHeight` (khi tải trang, `resize`, và 300 ms sau `orientationchange`), vì `100vh` trên Safari tính cả thanh địa chỉ.
-- `.pane` dùng `flex:1; min-height:0; overflow:hidden`. Vùng `.fill` bên trong mới cuộn (`-webkit-overflow-scrolling:touch`).
-- Bảng màu (biến CSS trong `:root`): nền `--bg #17101c`, ô `--panel #241a2b`, viền `--line #3a2c44`, chữ `--ink #f7efe7`, chữ phụ `--mute #b6a6bd`, nhấn `--amber #ffb54a`, tím `--plum #b06ab3`, đỏ `--red #e8607a`. Giao diện chỉ có nền tối.
-- Font hệ thống (`-apple-system`). Nút cao tối thiểu 44px.
-- Media query đáng chú ý: `(orientation:landscape)`, `(orientation:landscape) and (max-height:430px)` cho màn ngang thấp như iPhone 7 Plus (khoảng 414px), `(max-width:480px)`, và `(prefers-reduced-motion:reduce)`.
-- Có `env(safe-area-inset-*)` cho tai thỏ/viền máy đời sau.
+Biến trong `:root`: nền `--bg #1a120c`, ô `--panel #2a1d14`, `--card #302116`, nổi `#3a2819`, viền `--line rgba(255,201,74,.14)`, chữ `--ink #f3d9a4`, phụ `--mute #a88b6e`, `--soft #d9b98c`, nhấn `#e8a93a`, caramel `--brown #c08a4e`, dừng `--red #c9533f`. Màu theo tên phiên: `.tone0` #e8a93a, `.tone1` #c08a4e, `.tone2` #e0bd7d, `.tone3` #b7683e (tên đã xoá).
 
 ### Tương thích iOS 15 Safari
 
-Tránh dùng: `light-dark()`, `:has()`, `dvh`/`svh`, `Array.prototype.at`, `structuredClone`, top-level `await`, `dialog`. Code hiện viết bằng JS thường (arrow function, `const`/`let`, template string thì được), không module.
+Tránh: `light-dark()`, `:has()`, `dvh`/`svh`, `color-mix()`, `Array.prototype.at`, `structuredClone`, top-level `await`, `<dialog>`. JS thường, không module.
 
 ---
 
 ## 7. Giới hạn đã biết
 
-- **Chưa kiểm tra trên iPhone thật.** Logic đã chạy thử bằng jsdom (bắt đầu/dừng, tải lại trang giữa phiên, qua nửa đêm, xoá tên, hẹn giờ, mục tiêu giờ/phút, tổng từ 14/12, nâng cấp dữ liệu cũ). Còn giao diện và cỡ chữ thật trên màn 7 Plus chưa ai nhìn.
-- **Mất dữ liệu** khi: xoá lịch sử hoặc dữ liệu trang web trong Safari, dùng tab riêng tư, hoặc Safari tự dọn bộ nhớ của trang lâu không mở (khoảng 7 ngày). Bản thêm ra màn hình chính an toàn hơn. Chưa có sao lưu/xuất dữ liệu.
-- Không xem lại được các ngày trước. Mục Hôm nay chỉ có hôm nay, còn phần tổng chỉ có tuần và tổng từ 14/12.
-- Không sửa hay xoá được một phiên đã lưu, kể cả phiên bấm nhầm.
-- Hết giờ hẹn khi Safari đang ở nền thì không kêu.
-- Màn hình không tự giữ sáng.
-- Trong CSS còn sót vài lớp không dùng của tab Hẹn giờ/Bấm giờ cũ (`.big`, `.sub`, `.prow`, `.pbtn`, `#laps`) và lớp `.row` cũ. Có thể xoá an toàn.
+- **Chưa kiểm tra trên iPhone thật.** Đã chạy thử bằng Chromium ở 736×414, 414×736 và chế độ Xoay ngang.
+- Mất dữ liệu khi xoá dữ liệu trang web Safari, dùng tab riêng tư, hoặc Safari dọn trang lâu không mở. Bản thêm ra màn hình chính an toàn hơn. Chưa có sao lưu/xuất dữ liệu.
+- Chưa xem lại được từng ngày cũ hay biểu đồ nhiều tuần.
+- Hết giờ hẹn khi Safari ở nền thì không kêu. Màn hình không tự giữ sáng.
 
----
+## 8. Làm tiếp
 
-## 8. Làm tiếp bằng Claude Code
-
-Gợi ý câu mở đầu cho Claude Code:
-
-> Đọc README.md và index.html của repo khoai-ban-hoc. Giữ nguyên các nguyên tắc ở mục 1 (không đếm ngầm, không hiện thời gian đang chạy, chỉ trừ mốc thời gian, mỗi mục vừa một màn hình, ưu tiên xoay ngang, chạy được trên Safari iOS 15). Việc cần làm: …
-
-Các việc có thể làm tiếp:
-
-1. **Hoàn chỉnh giao diện**: làm lại bảng màu, font, kích thước cho màn ngang 736×414 của iPhone 7 Plus. Vẽ Khoai đẹp hơn, có thể thêm biểu cảm khi đạt mục tiêu. Dọn các lớp CSS thừa ở mục 7.
-2. **Sửa/xoá phiên đã lưu** (vuốt hoặc bấm giữ trong mục Hôm nay).
-3. **Xem lại theo ngày**: chọn một ngày bất kỳ để xem danh sách phiên và % mục tiêu ngày đó (dữ liệu `goals` cũ vẫn còn).
-4. **Sao lưu và khôi phục**: xuất/nhập file JSON của khoá `khoai-ban-hoc-v1`, để chuyển giữa bản artifact và bản tự host.
-5. **Biểu đồ tuần** theo ngày hoặc theo tên phiên.
-6. **Mục tiêu lặp lại**: đặt một lần, áp dụng cho mọi ngày, hoặc riêng từng thứ trong tuần.
-7. Có thể tách `index.html` thành `style.css` + `app.js` nếu muốn, nhưng phải giữ được việc chạy không cần build.
-
-Cách thử nhanh trên máy tính: mở `index.html` trong Safari hoặc Chrome, bật chế độ thiết bị với kích thước 736×414 (ngang) và 414×736 (dọc). Có thể chỉnh `Date.now` trong console để giả lập qua ngày hoặc qua giờ hẹn.
+1. Sao lưu và khôi phục: xuất/nhập JSON của `khoai-ban-hoc-v1`, để chuyển giữa artifact và bản tự host.
+2. Xem lại theo ngày, biểu đồ nhiều tuần.
+3. Mục tiêu riêng cho từng thứ trong tuần (ví dụ nghỉ Chủ nhật).
