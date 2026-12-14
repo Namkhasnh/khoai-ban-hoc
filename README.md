@@ -6,9 +6,9 @@ Web app đồng hồ để bàn có linh vật Khoai, dành cho iPhone 7 Plus (S
 - Thời gian phiên = lúc bấm Dừng trừ lúc bấm Bắt đầu, tính một lần khi bấm Dừng (không đếm ngầm).
 - Lưu trên máy (localStorage, khóa `khoai-ban-hoc-v1`): phiên hôm nay, tổng giờ ngày, tuần (từ thứ Hai) và theo từng tên.
 
-Các mục chuyển bằng nút, mỗi mục vừa một màn hình: **Đồng hồ**, **Hôm nay**, **Tổng**, **Mục tiêu** (đặt số giờ cho từng tên phiên trong ngày, xem % đã làm), **Hẹn giờ**, **Bấm giờ**.
+Các mục chuyển bằng nút, mỗi mục vừa một màn hình: **Đồng hồ**, **Hôm nay**, **Tổng**, **Mục tiêu** (đặt số giờ cho từng tên phiên trong ngày, xem % đã làm).
 
-Có thêm 2 chế độ: **Hẹn giờ** (đếm ngược, đổ chuông khi hết giờ nếu trang đang mở) và **Bấm giờ** (có vòng). Cả hai chỉ lưu mốc thời gian và tính bằng phép trừ, không đếm ngầm.
+Có thể hẹn trước thời lượng cho phiên (ví dụ 2 giờ học LLM): đến giờ thì kêu và nháy màn hình, phiên vẫn chạy tới khi bấm Dừng. Không hẹn thì phiên chạy tự do. Mọi thứ chỉ lưu mốc thời gian và tính bằng phép trừ, không đếm ngầm.
 
 `index.html` là một file duy nhất, tự chứa (CSS, JS, biểu tượng nhúng sẵn). Có thể mở trực tiếp hoặc tự host (ví dụ GitHub Pages) rồi Safari > Chia sẻ > Thêm vào MH chính để chạy toàn màn hình.
 
