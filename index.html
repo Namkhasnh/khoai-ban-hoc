@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Đồng hồ Khoai</title>
-<meta name="claude:search" content="Đồng hồ để bàn tối màu có linh vật củ khoai, dùng để tính giờ làm việc. Người dùng chọn hoặc tự thêm tên phiên, bấm Bắt đầu thì màn hình chỉ còn giờ hiện tại và nút Dừng, thời gian phiên là lúc dừng trừ lúc bắt đầu. Bố cục dành cho điện thoại xoay ngang. Trang hiện danh sách phiên hôm nay và tổng giờ theo ngày, tuần và theo từng tên. Giống một đồng hồ bấm giờ học tập kiểu Pomodoro nhưng không đếm ngược.">
+<meta name="claude:search" content="Đồng hồ để bàn tối màu có linh vật củ khoai, dùng để tính giờ làm việc. Người dùng chọn hoặc tự thêm tên phiên, bấm Bắt đầu thì màn hình chỉ còn giờ hiện tại và nút Dừng, thời gian phiên là lúc dừng trừ lúc bắt đầu. Bố cục dành cho điện thoại xoay ngang. Có thêm hẹn giờ đếm ngược và bấm giờ có vòng. Trang hiện danh sách phiên hôm nay và tổng giờ theo ngày, tuần và theo từng tên. Giống một đồng hồ bấm giờ học tập kiểu Pomodoro nhưng không đếm ngược.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -61,6 +61,25 @@ li em{font-style:normal;color:var(--mute)}
 .empty{color:var(--mute);font-size:15px}
 #tip{color:var(--mute);font-size:13px;margin-top:24px}
 #warn{color:var(--red);font-size:14px}
+#tabs{display:flex;gap:6px;margin-top:8px;padding-right:110px}
+#tabs button{background:var(--panel);border:1px solid var(--line);min-height:40px;padding:0 14px;font-size:15px}
+#tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.pane{flex:1;display:flex;flex-direction:column}
+.pane[hidden],#stats[hidden]{display:none}
+.big{font-weight:200;line-height:1;letter-spacing:-.02em;font-size:22vw}
+.sub{color:var(--mute);font-size:17px;margin-top:8px;min-height:1.5em}
+.prow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.prow label{display:flex;align-items:center;gap:6px;color:var(--mute)}
+.prow input{width:84px;font-size:20px;min-height:48px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.pbtn{display:flex;gap:10px}
+.pbtn button{flex:1;min-height:56px;font-size:19px;font-weight:700;background:var(--panel);border:1px solid var(--line)}
+.pbtn .go{background:var(--amber);color:#2a1606;border:0}
+#laps{max-height:30vh;overflow-y:auto}
+#laps li{padding:6px 0}
+body.ring{animation:ring .8s steps(2) infinite}
+@keyframes ring{50%{background:#5a1a2a}}
+@media (prefers-reduced-motion:reduce){body.ring{animation:none;background:#5a1a2a}}
+body.focus #tabs{display:none}
 #rot{display:none;text-align:center;color:var(--mute);font-size:14px;margin-top:8px}
 @media (orientation:portrait){#rot{display:block}}
 
@@ -85,7 +104,9 @@ body.focus #clock{font-size:17vw}
 /* Ngang (landscape) */
 @media (orientation:landscape){
   #top{padding-bottom:10px}
-  #clock{font-size:min(19vw,46vh)}
+  #clock{font-size:min(19vw,40vh)}
+  .big{font-size:min(19vw,44vh)}
+  .pane .pbtn,.pane .prow{flex-wrap:nowrap}
   #ctrl{flex-direction:row;flex-wrap:wrap;align-items:center}
   #chips{flex:1 1 300px}
   #addf{flex:1 1 240px}
@@ -120,6 +141,12 @@ body.focus #clock{font-size:17vw}
     </g>
     <path class="spark" d="M104 46l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM14 40l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#ffb54a"/>
   </svg>
+  <nav id="tabs" aria-label="Chế độ">
+    <button type="button" data-t="s">Phiên</button>
+    <button type="button" data-t="t">Hẹn giờ</button>
+    <button type="button" data-t="w">Bấm giờ</button>
+  </nav>
+  <div id="pS" class="pane">
   <div id="clockbox">
     <div id="clock" class="num">--:--</div>
     <div id="status"></div>
@@ -136,6 +163,32 @@ body.focus #clock{font-size:17vw}
       <button id="endb" type="button">Dừng</button>
     </div>
     <div id="warn"></div>
+  </div>
+  </div>
+  <div id="pT" class="pane" hidden>
+    <div id="clockbox2" style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+      <div id="tShow" class="big num">05:00</div>
+      <div id="tSub" class="sub"></div>
+    </div>
+    <div class="prow" id="tSet">
+      <label><input id="tMin" type="number" inputmode="numeric" min="0" max="999" value="5" aria-label="Phút"> phút</label>
+      <label><input id="tSec" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="Giây"> giây</label>
+    </div>
+    <div class="pbtn" style="margin-top:10px">
+      <button type="button" id="tGo" class="go">Bắt đầu</button>
+      <button type="button" id="tReset">Đặt lại</button>
+    </div>
+  </div>
+  <div id="pW" class="pane" hidden>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center">
+      <div id="wShow" class="big num">0:00</div>
+      <ul id="laps" class="num" style="width:100%;max-width:420px"></ul>
+    </div>
+    <div class="pbtn">
+      <button type="button" id="wGo" class="go">Bắt đầu</button>
+      <button type="button" id="wLap">Vòng</button>
+      <button type="button" id="wReset">Đặt lại</button>
+    </div>
   </div>
   <div id="rot">Xoay ngang điện thoại để đồng hồ to hơn</div>
 </section>
@@ -157,7 +210,10 @@ body.focus #clock{font-size:17vw}
 {
 const KEY = 'khoai-ban-hoc-v1';
 const $ = id => document.getElementById(id);
-let st = {names: ['Học LLM', 'VSTEP'], sel: 'Học LLM', running: null, sessions: []};
+let st = {names: ['Học LLM', 'VSTEP'], sel: 'Học LLM', running: null, sessions: [], tab: 's',
+  // Hẹn giờ và bấm giờ: chỉ lưu mốc thời gian, kết quả tính bằng phép trừ
+  timer: {dur: 300000, remain: 300000, endAt: null, done: false},
+  sw: {acc: 0, startAt: null, laps: []}};
 let editing = false, canSave = true;
 
 function load() {
@@ -226,6 +282,9 @@ function tick() {
     $('status').textContent = st.sel ? 'Sẵn sàng: ' + st.sel : 'Thêm một tên phiên để bắt đầu';
   }
   renderStats(now);
+  checkTimer(now, false);
+  if (!$('pT').hidden) { $('tShow').textContent = mmss(st.timer.done ? 0 : timerLeft(now), true); }
+  if (!$('pW').hidden && st.sw.startAt) $('wShow').textContent = mmss(swTime(now));
 }
 let lastStatsKey = '';
 function renderStats(now) {
@@ -257,7 +316,107 @@ function renderStats(now) {
     '<span class="num">' + hms(s.end - s.start) + '</span></li>'
   ).join('') : '<li class="empty">Hôm nay chưa có phiên nào.</li>';
 }
-function renderAll() { renderChips(); renderButtons(); lastStatsKey = ''; tick(); }
+function renderAll() { renderChips(); renderButtons(); renderTabs(); lastStatsKey = ''; tick(); }
+
+// ---- Chế độ ----
+function renderTabs() {
+  const t = st.running ? 's' : st.tab;
+  [].forEach.call(document.querySelectorAll('#tabs button'), b => b.classList.toggle('on', b.dataset.t === t));
+  $('pS').hidden = t !== 's'; $('pT').hidden = t !== 't'; $('pW').hidden = t !== 'w';
+  $('stats').hidden = t !== 's';
+  renderTimer(); renderSW();
+}
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || st.running) return;
+  st.tab = b.dataset.t; save(); renderTabs();
+});
+function mmss(ms, ceil) {
+  const s = Math.max(0, ceil ? Math.ceil(ms / 1000) : Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return (h ? h + ':' : '') + p2(m) + ':' + p2(s % 60);
+}
+
+// ---- Hẹn giờ ----
+let actx = null;
+function unlockAudio() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!actx && AC) actx = new AC();
+    if (actx && actx.state === 'suspended') actx.resume();
+  } catch (e) {}
+}
+function beep() {
+  if (!actx) return;
+  try {
+    for (let i = 0; i < 6; i++) {
+      const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + i * 0.5;
+      o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
+      o.start(t0); o.stop(t0 + 0.32);
+    }
+  } catch (e) {}
+}
+function timerLeft(now) { const T = st.timer; return T.endAt ? T.endAt - now : T.remain; }
+function renderTimer() {
+  const T = st.timer, now = Date.now();
+  $('tGo').textContent = T.endAt ? 'Tạm dừng' : (T.done ? 'Tắt chuông' : (T.remain < T.dur ? 'Tiếp tục' : 'Bắt đầu'));
+  $('tSet').style.visibility = (T.endAt || T.remain < T.dur || T.done) ? 'hidden' : 'visible';
+  $('tShow').textContent = mmss(T.done ? 0 : timerLeft(now), true);
+  $('tSub').textContent = T.done ? 'Hết giờ!' : (T.endAt ? 'Xong lúc ' + hm(T.endAt) : '');
+  document.body.classList.toggle('ring', !!T.done && !!T.ringing);
+}
+function readSet() {
+  const m = Math.max(0, Math.min(999, parseInt($('tMin').value, 10) || 0));
+  const s = Math.max(0, Math.min(59, parseInt($('tSec').value, 10) || 0));
+  return (m * 60 + s) * 1000;
+}
+['tMin', 'tSec'].forEach(id => $(id).addEventListener('input', () => {
+  const T = st.timer;
+  if (T.endAt || T.done || T.remain < T.dur) return;
+  T.dur = T.remain = readSet(); save(); renderTimer();
+}));
+$('tGo').addEventListener('click', () => {
+  const T = st.timer, now = Date.now();
+  unlockAudio();
+  if (T.done) { T.done = false; T.ringing = false; T.remain = T.dur; }
+  else if (T.endAt) { T.remain = Math.max(0, T.endAt - now); T.endAt = null; }
+  else { if (T.remain === T.dur) T.dur = T.remain = readSet(); if (T.remain > 0) T.endAt = now + T.remain; }
+  save(); renderTimer();
+});
+$('tReset').addEventListener('click', () => {
+  const T = st.timer;
+  T.endAt = null; T.done = false; T.ringing = false; T.dur = T.remain = readSet();
+  save(); renderTimer();
+});
+function checkTimer(now, fresh) {
+  const T = st.timer;
+  if (T.endAt && now >= T.endAt) {
+    T.endAt = null; T.remain = 0; T.done = true;
+    T.ringing = !fresh; // mở lại trang sau khi đã hết giờ: báo chữ, không đổ chuông
+    save();
+    if (T.ringing) beep();
+    renderTimer();
+  }
+}
+
+// ---- Bấm giờ ----
+function swTime(now) { const W = st.sw; return W.acc + (W.startAt ? now - W.startAt : 0); }
+function renderSW() {
+  const W = st.sw;
+  $('wGo').textContent = W.startAt ? 'Dừng' : (W.acc ? 'Tiếp tục' : 'Bắt đầu');
+  $('wLap').disabled = !W.startAt;
+  $('wShow').textContent = mmss(swTime(Date.now()));
+  $('laps').innerHTML = W.laps.map((l, i) => '<li><span>Vòng ' + (i + 1) + '</span><span>' + mmss(l - (i ? W.laps[i - 1] : 0)) + '  ·  ' + mmss(l) + '</span></li>').reverse().join('');
+}
+$('wGo').addEventListener('click', () => {
+  const W = st.sw, now = Date.now();
+  if (W.startAt) { W.acc += now - W.startAt; W.startAt = null; } else W.startAt = now;
+  save(); renderSW();
+});
+$('wLap').addEventListener('click', () => { const W = st.sw; if (W.startAt) { W.laps.push(swTime(Date.now())); save(); renderSW(); } });
+$('wReset').addEventListener('click', () => { st.sw = {acc: 0, startAt: null, laps: []}; save(); renderSW(); });
 
 $('chips').addEventListener('click', e => {
   const b = e.target.closest('.chip');
@@ -300,6 +459,8 @@ window.addEventListener('storage', e => { if (e.key === KEY) { load(); renderAll
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 
 load();
+if (st.timer.endAt && Date.now() >= st.timer.endAt) checkTimer(Date.now(), true);
+$('tMin').value = Math.floor(st.timer.dur / 60000); $('tSec').value = Math.floor(st.timer.dur / 1000) % 60;
 save();
 renderAll();
 setInterval(tick, 500);
