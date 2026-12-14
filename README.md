@@ -6,7 +6,7 @@ Web app đồng hồ để bàn có linh vật Khoai, dành cho iPhone 7 Plus (S
 - Thời gian phiên = lúc bấm Dừng trừ lúc bấm Bắt đầu, tính một lần khi bấm Dừng (không đếm ngầm).
 - Lưu trên máy (localStorage, khóa `khoai-ban-hoc-v1`): phiên hôm nay, tổng giờ ngày, tuần (từ thứ Hai) và theo từng tên.
 
-Các mục chuyển bằng nút, mỗi mục vừa một màn hình: **Đồng hồ**, **Hôm nay**, **Tổng & mục tiêu** (giờ hôm nay, tuần này và tổng từ 14/12/2026 của từng tên phiên, % mục tiêu trong ngày; nút "Đặt mục tiêu" để nhập giờ và phút).
+Các mục chuyển bằng nút, mỗi mục vừa một màn hình: **Đồng hồ**, **Hôm nay**, **Tổng & mục tiêu** (giờ hôm nay và tuần này của từng tên phiên; kéo xuống dưới cùng là phần "Tổng từ 14/12/2026": tổng chung và tổng từng tên phiên; % mục tiêu trong ngày; nút "Đặt mục tiêu" để nhập giờ và phút).
 
 Lịch sử phiên lưu trong localStorage của trình duyệt, không giới hạn số phiên và không tự xoá. Xoá dữ liệu Safari hoặc dùng tab riêng tư thì mất.
 

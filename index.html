@@ -56,6 +56,9 @@ body.focus.noplan #status{display:none}
 .phead{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 4px;color:var(--mute)}
 .phead b{color:var(--ink);font-size:24px}
 .fill{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#allsec{margin-top:14px;padding-top:6px;border-top:1px solid var(--line)}
+.arow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:15px}
+.arow .num{color:var(--mute)}
 #gEdit{min-height:36px;font-size:14px;background:var(--panel);border:1px solid var(--line);color:var(--ink)}
 #tot .box span{display:block}
 .grow .gin{display:none}
@@ -66,7 +69,7 @@ body.focus.noplan #status{display:none}
 .grow input{width:46px;font-size:16px;min-height:40px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .grow .num{text-align:right;color:var(--mute);white-space:pre-line;font-size:14px}
 .grow .ok{color:var(--amber)}
-#tot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+#tot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .box{background:var(--panel);border-radius:14px;padding:12px 14px}
 .box span{color:var(--mute);font-size:14px}
 .box div{font-size:26px;font-weight:600}
@@ -204,10 +207,15 @@ body.focus #clock{font-size:17vw}
     <div id="tot">
       <div class="box"><span>Hôm nay</span><div id="tday" class="num">0 phút</div><span id="gAll" class="num"></span></div>
       <div class="box"><span>Tuần này (từ thứ Hai)</span><div id="tweek" class="num">0 phút</div></div>
-      <div class="box"><span>Tổng từ 14/12/2026</span><div id="tall" class="num">0 phút</div></div>
     </div>
     <div class="phead"><span>Theo tên phiên, hôm nay</span><button type="button" id="gEdit">Đặt mục tiêu</button></div>
-    <div id="goals" class="fill"></div>
+    <div class="fill">
+      <div id="goals"></div>
+      <div id="allsec">
+        <div class="phead"><span>Tổng từ 14/12/2026</span><b id="tall" class="num">0 phút</b></div>
+        <div id="allnames"></div>
+      </div>
+    </div>
   </div>
   <div id="rot">Xoay ngang điện thoại để đồng hồ to hơn</div>
 </section>
@@ -374,11 +382,13 @@ function updateGoals(now) {
     const b = document.querySelector('[data-gb="' + i + '"]'), t = document.querySelector('[data-gt="' + i + '"]');
     if (b) b.style.width = Math.min(100, pct) + '%';
     if (t) {
-      t.textContent = human(d) + (target ? ' / ' + human(target) + ' · ' + pct + '%' : '') + '\ntuần ' + human(week[n] || 0) + ' · tổng ' + human(tot[n] || 0);
+      t.textContent = human(d) + (target ? ' / ' + human(target) + ' · ' + pct + '%' : '') + '\ntuần ' + human(week[n] || 0);
       t.className = 'num' + (target && pct >= 100 ? ' ok' : '');
     }
   });
   const all = tg ? Math.round(td / tg * 100) : 0;
+  const an = Object.keys(tot).sort((a, b) => tot[b] - tot[a]);
+  $('allnames').innerHTML = an.length ? an.map(n => '<div class="arow"><span>' + esc(n) + '</span><span class="num">' + human(tot[n]) + '</span></div>').join('') : '<p class="empty">Chưa có phiên nào.</p>';
   $('gAll').textContent = tg ? all + '% mục tiêu (' + human(tg) + ')' : 'Chưa đặt mục tiêu';
 }
 $('gEdit').addEventListener('click', () => {
