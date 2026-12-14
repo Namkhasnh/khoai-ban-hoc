@@ -448,7 +448,8 @@ window.onerror = function (m, src, line, col) {
 
 
 <script>
-{
+// Bọc trong hàm (IIFE) thay vì khối { }: Safari cũ xử lý hàm khai báo trong khối không ổn định
+(function () {
 const KEY = 'khoai-ban-hoc-v1';
 const $ = id => document.getElementById(id);
 let st = {names: ['Học LLM', 'VSTEP'], sel: 'Học LLM', running: null, sessions: [], tab: 's',
@@ -851,7 +852,7 @@ checkPlan(Date.now(), true);
 save();
 renderAll();
 setInterval(tick, 500);
-}
+})();
 </script>
 </body>
 </html>
