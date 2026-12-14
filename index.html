@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Đồng hồ Khoai</title>
-<meta name="claude:search" content="Đồng hồ để bàn tối màu có linh vật củ khoai, dùng để tính giờ làm việc. Người dùng chọn hoặc tự thêm tên phiên, bấm Bắt đầu thì màn hình chỉ còn giờ hiện tại, thời gian đã làm và nút Dừng, thời gian phiên là lúc dừng trừ lúc bắt đầu. Bố cục dành cho điện thoại xoay ngang. Trang hiện danh sách phiên hôm nay và tổng giờ theo ngày, tuần và theo từng tên. Giống một đồng hồ bấm giờ học tập kiểu Pomodoro nhưng không đếm ngược.">
+<meta name="claude:search" content="Đồng hồ để bàn tối màu có linh vật củ khoai, dùng để tính giờ làm việc. Người dùng chọn hoặc tự thêm tên phiên, bấm Bắt đầu thì màn hình chỉ còn giờ hiện tại và nút Dừng, thời gian phiên là lúc dừng trừ lúc bắt đầu. Bố cục dành cho điện thoại xoay ngang. Trang hiện danh sách phiên hôm nay và tổng giờ theo ngày, tuần và theo từng tên. Giống một đồng hồ bấm giờ học tập kiểu Pomodoro nhưng không đếm ngược.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -65,7 +65,7 @@ li em{font-style:normal;color:var(--mute)}
 @media (orientation:portrait){#rot{display:block}}
 
 /* Đang chạy: chỉ còn đồng hồ và nút Dừng */
-body.focus #date,body.focus #khoai,body.focus #chips,body.focus #addf,body.focus #warn,body.focus #startb,body.focus #stats{display:none}
+body.focus #date,body.focus #khoai,body.focus #status,body.focus #chips,body.focus #addf,body.focus #warn,body.focus #startb,body.focus #stats{display:none}
 body.focus #btns{justify-content:center}
 body.focus #endb{flex:0 1 280px}
 body.focus #clock{font-size:17vw}
@@ -197,11 +197,8 @@ function weekStart(t) {
 }
 // Thời gian của phiên = lúc bấm Kết thúc trừ lúc bấm Bắt đầu, cắt theo khoảng [a, b)
 function overlap(s, e, a, b) { return Math.max(0, Math.min(e, b) - Math.max(s, a)); }
-function allSessions(now) {
-  const arr = st.sessions.slice();
-  if (st.running) arr.push({name: st.running.name, start: st.running.start, end: now, live: true});
-  return arr;
-}
+// Chỉ tính các phiên đã kết thúc: thời lượng = lúc bấm Dừng trừ lúc bấm Bắt đầu, không đếm ngầm
+function allSessions() { return st.sessions.slice(); }
 
 const DAYS = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
@@ -224,7 +221,7 @@ function tick() {
   $('clock').innerHTML = p2(d.getHours()) + ':' + p2(d.getMinutes()) + '<small>' + p2(d.getSeconds()) + '</small>';
   $('date').textContent = DAYS[d.getDay()] + ', ' + d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
   if (st.running) {
-    $('status').innerHTML = 'Đã làm <b class="num">' + hms(now - st.running.start) + '</b>';
+    $('status').textContent = 'Đang làm: ' + st.running.name;
   } else {
     $('status').textContent = st.sel ? 'Sẵn sàng: ' + st.sel : 'Thêm một tên phiên để bắt đầu';
   }
@@ -233,7 +230,7 @@ function tick() {
 let lastStatsKey = '';
 function renderStats(now) {
   const t0 = dayStart(now), t1 = t0 + 864e5, w0 = weekStart(now);
-  const ss = allSessions(now);
+  const ss = allSessions();
   let day = 0, week = 0;
   const per = {};
   ss.forEach(s => {
@@ -254,10 +251,10 @@ function renderStats(now) {
     '<div class="bar" style="margin-top:4px"><i style="width:' + (per[n].w / maxW * 100).toFixed(1) + '%"></i></div></div>' +
     '<span class="num">' + human(per[n].d) + ' hôm nay<br>' + human(per[n].w) + ' tuần</span></div>'
   ).join('') : '<p class="empty">Tuần này chưa có phiên nào.</p>';
-  const today = ss.filter(s => overlap(s.start, s.end, t0, t1) > 0 || (s.live && s.start >= t0)).sort((a, b) => b.start - a.start);
+  const today = ss.filter(s => overlap(s.start, s.end, t0, t1) > 0).sort((a, b) => b.start - a.start);
   $('list').innerHTML = today.length ? today.map(s =>
-    '<li><span>' + esc(s.name) + '<br><em class="num">' + hm(s.start) + ' – ' + (s.live ? 'đang chạy' : hm(s.end)) + '</em></span>' +
-    '<span class="num">' + (s.live ? 'đang tính' : hms(s.end - s.start)) + '</span></li>'
+    '<li><span>' + esc(s.name) + '<br><em class="num">' + hm(s.start) + ' – ' + hm(s.end) + '</em></span>' +
+    '<span class="num">' + hms(s.end - s.start) + '</span></li>'
   ).join('') : '<li class="empty">Hôm nay chưa có phiên nào.</li>';
 }
 function renderAll() { renderChips(); renderButtons(); lastStatsKey = ''; tick(); }
