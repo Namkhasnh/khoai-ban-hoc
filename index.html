@@ -57,8 +57,9 @@ body.focus.noplan #status{display:none}
 .phead b{color:var(--ink);font-size:24px}
 .fill{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #byname{margin-top:10px}
-.grow{display:grid;grid-template-columns:minmax(0,7em) 76px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:15px}
-.grow input{width:76px;font-size:16px;min-height:40px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.grow{display:grid;grid-template-columns:minmax(0,7em) auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.grow label{display:flex;align-items:center;gap:4px;color:var(--mute);font-size:14px}
+.grow input{width:46px;font-size:16px;min-height:40px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .grow .num{text-align:right;color:var(--mute)}
 .grow .ok{color:var(--amber)}
 #tot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -204,7 +205,7 @@ body.focus #clock{font-size:17vw}
     <div id="byname" class="fill"></div>
   </div>
   <div id="pM" class="pane" hidden>
-    <div class="phead"><span>Mục tiêu hôm nay (giờ)</span><b id="gAll" class="num">0%</b></div>
+    <div class="phead"><span>Mục tiêu hôm nay</span><b id="gAll" class="num">0%</b></div>
     <div class="bar t" style="height:12px"><i id="gAllBar" style="width:0%"></i></div>
     <div id="goals" class="fill" style="margin-top:8px"></div>
   </div>
@@ -352,8 +353,9 @@ function todayByName(now) {
 function renderGoals() {
   const g = todayGoals();
   $('goals').innerHTML = st.names.length ? st.names.map((n, i) =>
-    '<div class="grow"><span>' + esc(n) + '</span><input type="text" inputmode="decimal" maxlength="5" data-gi="' + i + '" value="' +
-    (g[n] ? +(g[n] / 60).toFixed(2) : '') + '" placeholder="0" aria-label="Số giờ cho ' + esc(n) + '">' +
+    '<div class="grow"><span>' + esc(n) + '</span><label>' +
+    '<input type="number" inputmode="numeric" min="0" max="24" data-gi="' + i + '" data-u="h" value="' + (g[n] ? Math.floor(g[n] / 60) : '') + '" placeholder="0" aria-label="Số giờ cho ' + esc(n) + '">giờ' +
+    '<input type="number" inputmode="numeric" min="0" max="59" data-gi="' + i + '" data-u="m" value="' + (g[n] ? g[n] % 60 : '') + '" placeholder="0" aria-label="Số phút cho ' + esc(n) + '">phút</label>' +
     '<div class="bar t"><i data-gb="' + i + '" style="width:0%"></i></div><span class="num" data-gt="' + i + '"></span></div>'
   ).join('') : '<p class="empty">Thêm tên phiên ở mục Đồng hồ trước.</p>';
   updateGoals(Date.now());
@@ -377,9 +379,11 @@ function updateGoals(now) {
 $('goals').addEventListener('input', e => {
   const i = e.target.dataset.gi;
   if (i === undefined) return;
-  const n = st.names[+i], h = parseFloat(String(e.target.value).replace(',', '.'));
-  const g = todayGoals();
-  if (h > 0) g[n] = Math.round(Math.min(24, h) * 60); else delete g[n];
+  const n = st.names[+i], g = todayGoals();
+  const h = parseInt(document.querySelector('[data-gi="' + i + '"][data-u="h"]').value, 10) || 0;
+  const m = parseInt(document.querySelector('[data-gi="' + i + '"][data-u="m"]').value, 10) || 0;
+  const total = Math.min(24 * 60, Math.max(0, h) * 60 + Math.min(59, Math.max(0, m)));
+  if (total > 0) g[n] = total; else delete g[n]; // lưu bằng phút
   save(); updateGoals(Date.now());
 });
 
