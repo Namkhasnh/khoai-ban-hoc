@@ -66,7 +66,7 @@ body.focus.noplan #status{display:none}
 .grow input{width:46px;font-size:16px;min-height:40px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .grow .num{text-align:right;color:var(--mute);white-space:pre-line;font-size:14px}
 .grow .ok{color:var(--amber)}
-#tot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#tot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
 .box{background:var(--panel);border-radius:14px;padding:12px 14px}
 .box span{color:var(--mute);font-size:14px}
 .box div{font-size:26px;font-weight:600}
@@ -204,6 +204,7 @@ body.focus #clock{font-size:17vw}
     <div id="tot">
       <div class="box"><span>Hôm nay</span><div id="tday" class="num">0 phút</div><span id="gAll" class="num"></span></div>
       <div class="box"><span>Tuần này (từ thứ Hai)</span><div id="tweek" class="num">0 phút</div></div>
+      <div class="box"><span>Tổng từ 14/12/2026</span><div id="tall" class="num">0 phút</div></div>
     </div>
     <div class="phead"><span>Theo tên phiên, hôm nay</span><button type="button" id="gEdit">Đặt mục tiêu</button></div>
     <div id="goals" class="fill"></div>
@@ -259,6 +260,8 @@ function weekStart(t) {
 }
 // Thời gian của phiên = lúc bấm Kết thúc trừ lúc bấm Bắt đầu, cắt theo khoảng [a, b)
 function overlap(s, e, a, b) { return Math.max(0, Math.min(e, b) - Math.max(s, a)); }
+// Mốc bắt đầu tính tổng (Khánh chọn từ 14/12/2026).
+const SINCE = new Date(2026, 11, 14).getTime();
 // Chỉ tính các phiên đã kết thúc: thời lượng = lúc bấm Dừng trừ lúc bấm Bắt đầu, không đếm ngầm
 function allSessions() { return st.sessions.slice(); }
 
@@ -306,6 +309,9 @@ function renderStats(now) {
   });
   $('tday').textContent = $('tday2').textContent = human(day);
   $('tweek').textContent = human(week);
+  let all = 0;
+  ss.forEach(s => { all += overlap(s.start, s.end, SINCE, Infinity); });
+  $('tall').textContent = human(all);
   // Danh sách và biểu đồ: chỉ vẽ lại mỗi phút hoặc khi dữ liệu đổi
   const key = st.sessions.length + '|' + (st.running ? st.running.start : '') + '|' + Math.floor(now / 60000);
   if (key === lastStatsKey) return;
@@ -345,7 +351,7 @@ function todayByName(now) {
 let gNames = [];
 function renderGoals() {
   const g = todayGoals(), w0 = weekStart(Date.now()), extra = [];
-  st.sessions.forEach(x => { if (x.end > w0 && st.names.indexOf(x.name) < 0 && extra.indexOf(x.name) < 0) extra.push(x.name); });
+  st.sessions.forEach(x => { if (x.end > Math.min(w0, SINCE) && st.names.indexOf(x.name) < 0 && extra.indexOf(x.name) < 0) extra.push(x.name); });
   gNames = st.names.concat(extra);
   $('goals').innerHTML = gNames.length ? gNames.map((n, i) =>
     '<div class="grow"><span>' + esc(n) + '</span><div><label class="gin">' +
@@ -357,8 +363,9 @@ function renderGoals() {
 }
 function updateGoals(now) {
   if ($('pG').hidden) return;
-  const g = todayGoals(), done = todayByName(now), w0 = weekStart(now), week = {};
-  st.sessions.forEach(x => { const v = overlap(x.start, x.end, w0, dayStart(now) + 864e5); if (v) week[x.name] = (week[x.name] || 0) + v; });
+  const g = todayGoals(), done = todayByName(now), w0 = weekStart(now), week = {}, tot = {};
+  st.sessions.forEach(x => { const v = overlap(x.start, x.end, w0, dayStart(now) + 864e5); if (v) week[x.name] = (week[x.name] || 0) + v;
+    const a = overlap(x.start, x.end, SINCE, Infinity); if (a) tot[x.name] = (tot[x.name] || 0) + a; });
   let tg = 0, td = 0;
   gNames.forEach((n, i) => {
     const target = (g[n] || 0) * 60000, d = done[n] || 0;
@@ -367,7 +374,7 @@ function updateGoals(now) {
     const b = document.querySelector('[data-gb="' + i + '"]'), t = document.querySelector('[data-gt="' + i + '"]');
     if (b) b.style.width = Math.min(100, pct) + '%';
     if (t) {
-      t.textContent = human(d) + (target ? ' / ' + human(target) + ' · ' + pct + '%' : '') + '\ntuần ' + human(week[n] || 0);
+      t.textContent = human(d) + (target ? ' / ' + human(target) + ' · ' + pct + '%' : '') + '\ntuần ' + human(week[n] || 0) + ' · tổng ' + human(tot[n] || 0);
       t.className = 'num' + (target && pct >= 100 ? ' ok' : '');
     }
   });
